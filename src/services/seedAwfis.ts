@@ -69,7 +69,13 @@ export async function seedAwfis(prisma: PrismaClient) {
   // Flagship Centres
   const cpDelhi = await prisma.location.upsert({
     where: { organizationId_code: { organizationId: awfis.id, code: 'DEL-CP' } },
-    update: {},
+    update: {
+      photos: JSON.stringify([
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/bacf1cb932bfa1ab9fae42f3de5fc990.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/fc5a83f164ee697b19c45620bd3566db.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1665663262383.jpg',
+      ]),
+    },
     create: {
       organizationId: awfis.id,
       code: 'DEL-CP',
@@ -95,15 +101,22 @@ export async function seedAwfis(prisma: PrismaClient) {
         'Courier & Mail Handling',
       ]),
       photos: JSON.stringify([
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200',
-        'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/bacf1cb932bfa1ab9fae42f3de5fc990.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/fc5a83f164ee697b19c45620bd3566db.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1665663262383.jpg',
       ]),
     },
   });
 
   const bkcMumbai = await prisma.location.upsert({
     where: { organizationId_code: { organizationId: awfis.id, code: 'BOM-BKC' } },
-    update: {},
+    update: {
+      photos: JSON.stringify([
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/0c87fd3757192c4dfb7ed500be9470be.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/80b7e2375c565d840ca26784135311d0.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/4d2ce1c7ac54b6ac408155faa5ddbb99.jpg',
+      ]),
+    },
     create: {
       organizationId: awfis.id,
       code: 'BOM-BKC',
@@ -127,15 +140,21 @@ export async function seedAwfis(prisma: PrismaClient) {
         'Basement Multi-Level Parking',
       ]),
       photos: JSON.stringify([
-        'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200',
-        'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/0c87fd3757192c4dfb7ed500be9470be.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/80b7e2375c565d840ca26784135311d0.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/4d2ce1c7ac54b6ac408155faa5ddbb99.jpg',
       ]),
     },
   });
 
   const indiranagarBlr = await prisma.location.upsert({
     where: { organizationId_code: { organizationId: awfis.id, code: 'BLR-IND' } },
-    update: {},
+    update: {
+      photos: JSON.stringify([
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/83555014e7d1e4ee4a8748260454e2e0.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/a4b662c2df7388fc283995988d2b561b.jpg',
+      ]),
+    },
     create: {
       organizationId: awfis.id,
       code: 'BLR-IND',
@@ -159,15 +178,21 @@ export async function seedAwfis(prisma: PrismaClient) {
         '100% DG Backup',
       ]),
       photos: JSON.stringify([
-        'https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?auto=format&fit=crop&w=1200',
-        'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/83555014e7d1e4ee4a8748260454e2e0.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/a4b662c2df7388fc283995988d2b561b.jpg',
       ]),
     },
   });
 
   const orrBlr = await prisma.location.upsert({
     where: { organizationId_code: { organizationId: awfis.id, code: 'BLR-ORR' } },
-    update: {},
+    update: {
+      photos: JSON.stringify([
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1695318119739.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1695318123240.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1695318125846.jpg',
+      ]),
+    },
     create: {
       organizationId: awfis.id,
       code: 'BLR-ORR',
@@ -191,14 +216,22 @@ export async function seedAwfis(prisma: PrismaClient) {
         '100% DG Backup',
       ]),
       photos: JSON.stringify([
-        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1695318119739.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1695318123240.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1695318125846.jpg',
       ]),
     },
   });
 
   const cyberCityGgn = await prisma.location.upsert({
     where: { organizationId_code: { organizationId: awfis.id, code: 'GGN-CYBER' } },
-    update: {},
+    update: {
+      photos: JSON.stringify([
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/0c5c23c6529bb3762d5d536d01f608f2.png',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/e37d2613849d5170505c77f3743950d4.png',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/8d83f70f3cd215f006372d6f1f314221.png',
+      ]),
+    },
     create: {
       organizationId: awfis.id,
       code: 'GGN-CYBER',
@@ -221,7 +254,9 @@ export async function seedAwfis(prisma: PrismaClient) {
         'Ample Reserved Parking',
       ]),
       photos: JSON.stringify([
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/0c5c23c6529bb3762d5d536d01f608f2.png',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/e37d2613849d5170505c77f3743950d4.png',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/8d83f70f3cd215f006372d6f1f314221.png',
       ]),
     },
   });
@@ -239,7 +274,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 50,
       bookingMode: 'INSTANT_PAY',
       photos: [
-        'https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?auto=format&fit=crop&w=1200',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1674810913667.jpg',
+        'https://www.awfis.com/images/explore_workspace/coworking4.jpg',
       ],
       amenities: ['1 Gbps WiFi', 'Awfis Café Access', 'Central AC', 'Lounge Seating', 'Printing Credits'],
     },
@@ -254,7 +290,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 10,
       bookingMode: 'INSTANT_PAY',
       photos: [
-        'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=1200',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1698317103785.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1700683490961.jpeg',
       ],
       amenities: ['55" 4K Smart TV', 'Conference Camera & Mic', 'Glass Whiteboard', 'Beverage Service'],
     },
@@ -269,7 +306,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 6,
       bookingMode: 'INSTANT_PAY',
       photos: [
-        'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=1200',
+        'https://s3-ap-south-1.amazonaws.com/static.awfis.com/wp-content/uploads/2016/05/05133037/RFHJP-Conference-Hall-4.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1694003740673.jpg',
       ],
       amenities: ['Dual 65" 4K Displays', 'Ceiling Microphone Array', 'Acoustic Soundproofing', 'Pantry Catering'],
     },
@@ -284,7 +322,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 40,
       bookingMode: 'SITE_VISIT',
       photos: [
-        'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/d2777af1e4306e1f4ae1c710f4313bb1.jpg',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1674810913667.jpg',
       ],
       amenities: ['National Multi-City Pass', 'High-speed 1 Gbps WiFi', 'Unlimited Beverages', 'Community Events'],
     },
@@ -299,7 +338,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 30,
       bookingMode: 'SITE_VISIT',
       photos: [
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1694761146877.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/ef4e8f9c6608c34935157bde0df0d9de.jpg',
       ],
       amenities: ['Dedicated Personal Desk', 'Lockable 3-Tier Pedestal', 'Herman Miller Chair', 'LAN Port'],
     },
@@ -314,7 +354,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 12,
       bookingMode: 'SITE_VISIT',
       photos: [
-        'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200',
+        'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1602158001876.jpg',
+        'https://s3.ap-south-1.amazonaws.com/awfis-live-data/SPACE/35133fe91c0b33a2cef5a79f84c4b356.jpg',
       ],
       amenities: ['Acoustic Sound-Dampening', 'Biometric Access Door', 'Company Frosting Branding', 'Private Subnet'],
     },
@@ -329,7 +370,9 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 4,
       bookingMode: 'SALES_HANDOFF',
       photos: [
-        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200',
+        'https://www.awfis.com/images/explore_workspace/enterprise1.png',
+        'https://www.awfis.com/images/explore_workspace/enterprise2.png',
+        'https://www.awfis.com/images/explore_workspace/enterprise3.png',
       ],
       amenities: ['Entire Managed Floor Wing', 'Private Manager Cabin & Phone Booths', 'Private Server Room', 'Bespoke Reception Branding'],
     },
@@ -344,7 +387,8 @@ export async function seedAwfis(prisma: PrismaClient) {
       totalInventory: 999,
       bookingMode: 'SALES_HANDOFF',
       photos: [
-        'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200',
+        'https://www.awfis.com/images/awfis-home/Delhi.jpg',
+        'https://www.awfis.com/images/explore_workspace/enterprise4.png',
       ],
       amenities: ['MCA & GST Registration Compliance', 'Official Business Address', 'Courier & Mail Forwarding', '10 Hrs Monthly Meeting Room Credits'],
     },
