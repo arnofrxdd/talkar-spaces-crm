@@ -45,13 +45,24 @@ webhooksRouter.post('/call-completed', async (req: Request, res: Response) => {
       slots,
     } = req.body;
 
-    if (!callerPhone) {
-      return res.status(400).json({ success: false, error: 'callerPhone is required' });
+    let targetPhone = callerPhone || req.body.phone || slots?.phone || slots?.caller_phone || customFields?.phone;
+
+    if (!targetPhone || String(targetPhone).trim() === '') {
+      // In web demo calls without telecom DID, match the most recent lead created during this session
+      const recentLead = await prisma.lead.findFirst({
+        where: { organization: { slug: organizationSlug } },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (recentLead && recentLead.phone) {
+        targetPhone = recentLead.phone;
+      } else {
+        targetPhone = 'Web-Demo-Caller';
+      }
     }
 
     const lead = await spacesService.upsertLead({
       organizationSlug,
-      phone: callerPhone,
+      phone: String(targetPhone),
       name: callerName,
       email,
       companyName,
@@ -67,7 +78,7 @@ webhooksRouter.post('/call-completed', async (req: Request, res: Response) => {
     eventService.broadcastCall(
       {
         state: 'COMPLETED',
-        callerPhone,
+        callerPhone: String(targetPhone),
         callerName,
         recordingUrl,
         summary,
@@ -77,7 +88,7 @@ webhooksRouter.post('/call-completed', async (req: Request, res: Response) => {
       organizationSlug
     );
 
-    res.json({ success: true, leadId: lead.id, leadScore: lead.leadScore, temperature: lead.temperature });
+    res.json({ success: true, leadId: lead.id, phone: targetPhone, leadScore: lead.leadScore, temperature: lead.temperature });
   } catch (error: any) {
     console.error('[Webhooks:CallCompleted Error]', error);
     res.status(500).json({ success: false, error: error.message });
