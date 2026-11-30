@@ -7,7 +7,7 @@ export const bookingsRouter = Router({ mergeParams: true });
 // 1. Check slot availability
 bookingsRouter.get('/availability', async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
+    const targetSlug = (req.query.organization_slug || req.query.organizationSlug || req.params.slug || 'awfis').toString().toLowerCase().trim();
     const { location, asset, date, startTime, duration, pax } = req.query;
 
     if (!location || !asset || !date) {
@@ -15,7 +15,7 @@ bookingsRouter.get('/availability', async (req: Request, res: Response) => {
     }
 
     const result = await spacesService.checkAvailability({
-      organizationSlug: slug,
+      organizationSlug: targetSlug,
       locationCode: String(location),
       assetCode: String(asset),
       date: String(date),
@@ -33,7 +33,7 @@ bookingsRouter.get('/availability', async (req: Request, res: Response) => {
 // 2. Track 1: Place 15-Minute Temporary Slot Hold & Payment Link
 bookingsRouter.post('/hold', async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
+    const targetSlug = (req.body.organization_slug || req.body.organizationSlug || req.query.organization_slug || req.query.organizationSlug || req.params.slug || 'awfis').toString().toLowerCase().trim();
     const { locationCode, assetCode, date, startTime, durationHours, paxCount, phone, name, email, callRunId } =
       req.body;
 
@@ -45,7 +45,7 @@ bookingsRouter.post('/hold', async (req: Request, res: Response) => {
     }
 
     const booking = await spacesService.holdSlot({
-      organizationSlug: slug,
+      organizationSlug: targetSlug,
       locationCode,
       assetCode,
       date,

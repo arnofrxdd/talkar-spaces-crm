@@ -7,7 +7,7 @@ export const visitsRouter = Router({ mergeParams: true });
 // 1. Track 2: Lock in Site Visit / In-Person Tour
 visitsRouter.post('/book', async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
+    const targetSlug = (req.body.organization_slug || req.body.organizationSlug || req.query.organization_slug || req.query.organizationSlug || req.params.slug || 'awfis').toString().toLowerCase().trim();
     const { locationCode, phone, name, email, date, timeSlot, notes, callRunId } = req.body;
 
     if (!locationCode || !phone || !name || !date || !timeSlot) {
@@ -18,7 +18,7 @@ visitsRouter.post('/book', async (req: Request, res: Response) => {
     }
 
     const visit = await spacesService.bookSiteVisit({
-      organizationSlug: slug,
+      organizationSlug: targetSlug,
       locationCode,
       phone,
       name,

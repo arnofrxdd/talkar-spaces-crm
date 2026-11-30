@@ -89,30 +89,35 @@ organizationsRouter.post('/seed-awfis', async (_req: Request, res: Response) => 
   }
 });
 
-// 6. Send Asset / Room Photos via WhatsApp
-organizationsRouter.post('/:slug/send-photo', async (req: Request, res: Response) => {
+// 6. Send Asset / Room Photos via WhatsApp (Dynamic multi-tenant handler)
+const handleSendPhoto = async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
-    const { phone, recipient_phone, assetCode, assetName, asset, room_type, customerName, name } = req.body;
+    const slugParam = req.params?.slug;
+    const { phone, recipient_phone, assetCode, assetName, asset, room_type, customerName, name, organization_slug, organizationSlug, company, locationCode, centre } = req.body;
     const targetPhone = phone || recipient_phone;
     const targetAsset = assetCode || assetName || asset || room_type || 'MTG';
+    const targetSlug = (organization_slug || organizationSlug || company || req.query.organization_slug || req.query.organizationSlug || slugParam || 'awfis').toLowerCase().trim();
 
     if (!targetPhone) {
       return res.status(400).json({ success: false, error: 'phone or recipient_phone is required' });
     }
 
     const result = await spacesService.sendAssetPhoto({
-      organizationSlug: slug,
+      organizationSlug: targetSlug,
       phone: String(targetPhone),
       assetCodeOrName: String(targetAsset),
       customerName: customerName || name,
+      locationCode: locationCode || centre,
     });
 
-    res.json({ success: true, message: `Photos dispatched to ${targetPhone}`, data: result });
+    res.json({ success: true, message: `Photos dispatched to ${targetPhone} for ${targetSlug}`, data: result });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
-});
+};
+
+organizationsRouter.post('/:slug/send-photo', handleSendPhoto);
+organizationsRouter.post('/send-photo', handleSendPhoto);
 
 // 7. Delete organization by slug
 organizationsRouter.delete('/:slug', async (req: Request, res: Response) => {

@@ -735,8 +735,10 @@ class SpacesService {
     phone: string;
     assetCodeOrName: string;
     customerName?: string;
+    locationCode?: string;
+    centre?: string;
   }) {
-    const { organizationSlug, phone, assetCodeOrName, customerName } = params;
+    const { organizationSlug, phone, assetCodeOrName, customerName, locationCode, centre } = params;
 
     const org = await prisma.organization.findUnique({
       where: { slug: organizationSlug },
@@ -755,8 +757,18 @@ class SpacesService {
 
     const photos = JSON.parse(asset.photos || '[]');
     const primaryPhoto =
-      photos[0] || 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=1200';
-    const location = org.locations[0];
+      photos[0] || 'https://awfis-bpm-bucket.s3.ap-south-1.amazonaws.com/compliance/1674810913667.jpg';
+
+    const locQuery = (locationCode || centre || '').trim().toLowerCase();
+    const location = locQuery
+      ? org.locations.find(
+          (l) =>
+            l.code.toLowerCase() === locQuery ||
+            l.name.toLowerCase().includes(locQuery) ||
+            locQuery.includes(l.code.toLowerCase()) ||
+            l.city.toLowerCase().includes(locQuery)
+        ) || org.locations[0]
+      : org.locations[0];
 
     const webhookUrl = process.env.N8N_WEBHOOK_PHOTO || 'https://n8n.talkar.in/webhook/send-spaces-photo';
     await this.dispatchWebhook(webhookUrl, {
