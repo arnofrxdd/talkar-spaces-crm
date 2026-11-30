@@ -129,6 +129,23 @@ export function createMcpServer(): Server {
           },
         },
         {
+          name: 'spaces_schedule_callback',
+          description:
+            'Schedule a follow-up callback with the centre manager when the prospect requests a callback or wishes to discuss pricing later.',
+          inputSchema: {
+            type: 'object',
+            required: ['organization_slug', 'lead_phone', 'callback_time'],
+            properties: {
+              organization_slug: { type: 'string', description: 'Organization slug e.g. "awfis" or "elite-coworks"' },
+              lead_name: { type: 'string', description: 'Caller or lead name' },
+              lead_phone: { type: 'string', description: 'Lead 10-digit mobile phone number' },
+              callback_time: { type: 'string', description: 'Agreed callback date and time (e.g. "2026-12-01 16:00")' },
+              reason: { type: 'string', description: 'Reason for callback e.g. "Price negotiation", "Discuss with team"' },
+              call_run_id: { type: 'string' },
+            },
+          },
+        },
+        {
           name: 'spaces_list_organizations',
           description: 'List all active client organizations/tenants in the CRM.',
           inputSchema: {
@@ -276,6 +293,18 @@ export function createMcpServer(): Server {
               },
             ],
           };
+        }
+
+        case 'spaces_schedule_callback': {
+          const result = await spacesService.scheduleCallback({
+            organizationSlug: a.organization_slug,
+            leadName: a.lead_name || a.name,
+            leadPhone: a.lead_phone || a.phone,
+            callbackTime: a.callback_time,
+            reason: a.reason,
+            callRunId: a.call_run_id,
+          });
+          return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         }
 
         case 'spaces_list_organizations': {

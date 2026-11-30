@@ -9,6 +9,7 @@ import { organizationsRouter } from './api/organizations.js';
 import { bookingsRouter } from './api/bookings.js';
 import { visitsRouter } from './api/visits.js';
 import { leadsRouter } from './api/leads.js';
+import { callbacksRouter } from './api/callbacks.js';
 import { webhooksRouter } from './api/webhooks.js';
 import { eventService } from './services/events.js';
 import { prisma } from './lib/prisma.js';
@@ -290,6 +291,7 @@ app.get('/api/v1/events/stream', (req: Request, res: Response) => {
 app.use('/api/v1/organizations/:slug/bookings', bookingsRouter);
 app.use('/api/v1/organizations/:slug/visits', visitsRouter);
 app.use('/api/v1/organizations/:slug/leads', leadsRouter);
+app.use('/api/v1/organizations/:slug/callbacks', callbacksRouter);
 app.use('/api/v1/organizations', organizationsRouter);
 app.use('/api/v1/webhooks', webhooksRouter);
 

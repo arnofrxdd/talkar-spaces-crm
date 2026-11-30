@@ -156,16 +156,32 @@ class SpacesService {
     durationHours?: number;
     pax?: number;
   }) {
-    const { organizationSlug, locationCode, assetCode, date, startTime, durationHours = 1, pax = 1 } = params;
+    let { organizationSlug, locationCode, assetCode, date, startTime, durationHours = 1, pax = 1 } = params;
 
-    const org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
+    let org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
+
+    // Smart tenant resolution: check if location exists in specified org, or search across orgs by code
+    let location = org
+      ? await prisma.location.findUnique({
+          where: {
+            organizationId_code: { organizationId: org.id, code: locationCode.toUpperCase() },
+          },
+        })
+      : null;
+
+    if (!location) {
+      const anyLocation = await prisma.location.findFirst({
+        where: { code: locationCode.toUpperCase() },
+        include: { organization: true },
+      });
+      if (anyLocation) {
+        location = anyLocation;
+        org = anyLocation.organization;
+        organizationSlug = anyLocation.organization.slug;
+      }
+    }
+
     if (!org) throw new Error(`Organization '${organizationSlug}' not found.`);
-
-    const location = await prisma.location.findUnique({
-      where: {
-        organizationId_code: { organizationId: org.id, code: locationCode.toUpperCase() },
-      },
-    });
     if (!location) throw new Error(`Location '${locationCode}' not found.`);
 
     const asset = await prisma.asset.findUnique({
@@ -233,12 +249,27 @@ class SpacesService {
       callRunId,
     } = params;
 
-    const org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
-    if (!org) throw new Error(`Organization '${organizationSlug}' not found.`);
+    let org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
 
-    const location = await prisma.location.findUnique({
-      where: { organizationId_code: { organizationId: org.id, code: locationCode.toUpperCase() } },
-    });
+    let location = org
+      ? await prisma.location.findUnique({
+          where: { organizationId_code: { organizationId: org.id, code: locationCode.toUpperCase() } },
+        })
+      : null;
+
+    if (!location) {
+      const anyLocation = await prisma.location.findFirst({
+        where: { code: locationCode.toUpperCase() },
+        include: { organization: true },
+      });
+      if (anyLocation) {
+        location = anyLocation;
+        org = anyLocation.organization;
+        params.organizationSlug = anyLocation.organization.slug;
+      }
+    }
+
+    if (!org) throw new Error(`Organization '${organizationSlug}' not found.`);
     if (!location) throw new Error(`Location '${locationCode}' not found.`);
 
     const asset = await prisma.asset.findUnique({
@@ -392,12 +423,27 @@ class SpacesService {
   async bookSiteVisit(params: BookVisitParams) {
     const { organizationSlug, locationCode, phone, name, email, date, timeSlot, notes, callRunId } = params;
 
-    const org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
-    if (!org) throw new Error(`Organization '${organizationSlug}' not found.`);
+    let org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
 
-    const location = await prisma.location.findUnique({
-      where: { organizationId_code: { organizationId: org.id, code: locationCode.toUpperCase() } },
-    });
+    let location = org
+      ? await prisma.location.findUnique({
+          where: { organizationId_code: { organizationId: org.id, code: locationCode.toUpperCase() } },
+        })
+      : null;
+
+    if (!location) {
+      const anyLocation = await prisma.location.findFirst({
+        where: { code: locationCode.toUpperCase() },
+        include: { organization: true },
+      });
+      if (anyLocation) {
+        location = anyLocation;
+        org = anyLocation.organization;
+        params.organizationSlug = anyLocation.organization.slug;
+      }
+    }
+
+    if (!org) throw new Error(`Organization '${organizationSlug}' not found.`);
     if (!location) throw new Error(`Location '${locationCode}' not found.`);
 
     // Upsert Lead
@@ -788,6 +834,92 @@ class SpacesService {
       locationName: location?.name,
       photoUrl: primaryPhoto,
       phone,
+    };
+  }
+
+  /**
+   * Universal Callback Scheduling across any coworking space tenant
+   */
+  async scheduleCallback(params: {
+    organizationSlug: string;
+    leadName: string;
+    leadPhone: string;
+    callbackTime: string;
+    reason?: string;
+    callRunId?: string;
+  }) {
+    let { organizationSlug, leadName, leadPhone, callbackTime, reason, callRunId } = params;
+
+    let org = await prisma.organization.findUnique({ where: { slug: organizationSlug } });
+    if (!org) {
+      org = (await prisma.organization.findFirst({ where: { slug: 'awfis' } })) || (await prisma.organization.findFirst());
+      if (!org) throw new Error(`Organization '${organizationSlug}' not found.`);
+    }
+
+    const cleanPhone = String(leadPhone || '').trim();
+
+    let lead = await prisma.lead.findFirst({
+      where: { organizationId: org.id, phone: cleanPhone },
+    });
+
+    const parsedDate = new Date(callbackTime);
+    const callbackAt = isNaN(parsedDate.getTime()) ? null : parsedDate;
+
+    if (!lead) {
+      lead = await prisma.lead.create({
+        data: {
+          organizationId: org.id,
+          phone: cleanPhone,
+          name: leadName || 'Prospect',
+          stage: 'QUALIFIED',
+          temperature: 'HOT',
+          leadScore: 65,
+          source: 'VOICE_AI',
+          callRunId,
+          callbackAt,
+          callbackReason: reason || 'Prospect requested centre manager callback',
+          summary: `Callback requested for ${callbackTime}. Reason: ${reason || 'Inquiry discussion'}`,
+          customFields: JSON.stringify({
+            callbackTime,
+            callbackReason: reason,
+            actionTaken: 'callback_scheduled',
+          }),
+        },
+      });
+    } else {
+      const existingCustom = JSON.parse(lead.customFields || '{}');
+      lead = await prisma.lead.update({
+        where: { id: lead.id },
+        data: {
+          name: leadName || lead.name,
+          stage: 'QUALIFIED',
+          callbackAt: callbackAt || lead.callbackAt,
+          callbackReason: reason || lead.callbackReason,
+          summary: `Callback requested for ${callbackTime}. Reason: ${reason || 'Inquiry discussion'}`,
+          customFields: JSON.stringify({
+            ...existingCustom,
+            callbackTime,
+            callbackReason: reason,
+            actionTaken: 'callback_scheduled',
+          }),
+        },
+      });
+    }
+
+    eventService.broadcast('lead:callback_scheduled', {
+      leadId: lead.id,
+      name: lead.name,
+      phone: lead.phone,
+      callbackTime,
+      reason,
+    }, org.slug);
+
+    return {
+      success: true,
+      message: `Callback scheduled for ${lead.name || 'prospect'} on ${callbackTime}`,
+      leadId: lead.id,
+      callbackTime,
+      organization: org.name,
     };
   }
 }
