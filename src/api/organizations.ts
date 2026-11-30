@@ -77,6 +77,18 @@ organizationsRouter.post('/', async (req: Request, res: Response) => {
   }
 });
 
+// 5.5 Seed Awfis Space Solutions (Automated Tenant Provisioning)
+organizationsRouter.post('/seed-awfis', async (_req: Request, res: Response) => {
+  try {
+    const { seedAwfis } = await import('../services/seedAwfis.js');
+    const org = await seedAwfis(prisma);
+    const catalog = await spacesService.getCatalog('awfis');
+    res.json({ success: true, message: 'Awfis Space Solutions provisioned successfully', data: { organization: org, catalog } });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // 6. Send Asset / Room Photos via WhatsApp
 organizationsRouter.post('/:slug/send-photo', async (req: Request, res: Response) => {
   try {

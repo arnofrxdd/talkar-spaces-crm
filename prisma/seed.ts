@@ -319,6 +319,12 @@ async function main() {
   });
 
   console.log('✅ Database seeded successfully with Elite Co-Works coworking spaces & locations!');
+
+  // -------------------------------------------------------------------------
+  // 2. Flagship Enterprise Tenant: Awfis Space Solutions
+  // -------------------------------------------------------------------------
+  const { seedAwfis } = await import('../src/services/seedAwfis.js');
+  await seedAwfis(prisma);
 }
 
 main()
