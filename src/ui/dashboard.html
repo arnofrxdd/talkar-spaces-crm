@@ -255,6 +255,12 @@
           <span id="tabCountLeads" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0</span>
         </button>
 
+        <button onclick="setTab('callbacks')" id="tabCallbacks" class="tab-btn px-4 py-2.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+          <i data-lucide="phone-forwarded" class="w-4 h-4"></i>
+          <span>Callbacks</span>
+          <span id="tabCountCallbacks" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0</span>
+        </button>
+
         <button onclick="setTab('catalog')" id="tabCatalog" class="tab-btn px-4 py-2.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
           <i data-lucide="layers" class="w-4 h-4"></i>
           <span>Offered Spaces</span>
@@ -364,6 +370,33 @@
             </tr>
           </thead>
           <tbody id="leadsTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3.5: CALLBACKS -->
+    <section id="panelCallbacks" class="hidden bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Scheduled Callbacks</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Follow-up callbacks requested by callers via AI Voice Receptionist</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase text-[11px] font-semibold">
+            <tr>
+              <th class="py-3 px-4">Caller</th>
+              <th class="py-3 px-4">Scheduled Time</th>
+              <th class="py-3 px-4">Reason</th>
+              <th class="py-3 px-4">Temperature</th>
+              <th class="py-3 px-4 text-right">Updated</th>
+            </tr>
+          </thead>
+          <tbody id="callbacksTableBody" class="divide-y divide-slate-100 text-slate-700">
             <!-- Dynamically populated -->
           </tbody>
         </table>
@@ -539,7 +572,7 @@
     // Switch active Tab
     function setTab(tab) {
       currentTab = tab;
-      ['visits', 'bookings', 'leads', 'catalog'].forEach(t => {
+      ['visits', 'bookings', 'leads', 'callbacks', 'catalog'].forEach(t => {
         const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
         const panel = document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`);
         if (btn) btn.classList.toggle('active', t === tab);
@@ -616,9 +649,11 @@
       document.getElementById('statRevenueAmount').innerText = formatMoney(kpis.totalRevenueReserved);
 
       // Update Tab Counter Badges
+      const callbacksList = (leads || []).filter(l => l.callbackAt || l.callbackReason || (l.summary && l.summary.includes('Callback requested')));
       document.getElementById('tabCountVisits').innerText = siteVisits.length;
       document.getElementById('tabCountBookings').innerText = bookings.length;
       document.getElementById('tabCountLeads').innerText = leads.length;
+      document.getElementById('tabCountCallbacks').innerText = callbacksList.length;
 
       // Populate Location Filter Dropdown
       const locFilter = document.getElementById('locationFilter');
@@ -677,6 +712,17 @@
       }
       renderLeadsTable(filteredLeads);
 
+      // 3.5. Filter Callbacks
+      let filteredCallbacks = (rawData.leads || []).filter(l => l.callbackAt || l.callbackReason || (l.summary && l.summary.includes('Callback requested')));
+      if (query) {
+        filteredCallbacks = filteredCallbacks.filter(c =>
+          (c.name || '').toLowerCase().includes(query) ||
+          (c.phone || '').includes(query) ||
+          (c.callbackReason || '').toLowerCase().includes(query)
+        );
+      }
+      renderCallbacksTable(filteredCallbacks);
+
       // 4. Render Catalog
       renderCatalog(rawData.assets, rawData.locations, locId);
 
@@ -684,6 +730,37 @@
     }
 
     // Render Visits Table
+    function renderCallbacksTable(callbacks) {
+      const tbody = document.getElementById('callbacksTableBody');
+      if (!tbody) return;
+      if (callbacks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400">No scheduled callbacks match your criteria.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = callbacks.map(c => {
+        const callbackTimeStr = c.callbackAt
+          ? new Date(c.callbackAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+          : (c.summary?.match(/Callback requested for ([^.]+)/)?.[1] || 'Within 2 business hours');
+        const updatedStr = c.updatedAt ? new Date(c.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-900">${c.name || 'Prospect'}</div>
+              <div class="text-[11px] text-slate-500 font-mono">${c.phone || '—'}</div>
+            </td>
+            <td class="py-3.5 px-4 font-medium text-slate-800">${callbackTimeStr}</td>
+            <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${c.callbackReason || c.summary || 'Inquiry follow-up'}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${c.temperature === 'HOT' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                ${c.temperature || 'WARM'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right text-slate-500 font-mono text-[11px]">${updatedStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderVisitsTable(visits) {
       const tbody = document.getElementById('visitsTableBody');
       if (visits.length === 0) {
